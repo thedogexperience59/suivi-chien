@@ -1,0 +1,752 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>The Dog Experience — Journal de suivi</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700;900&family=Lato:wght@300;400;700&display=swap" rel="stylesheet"/>
+<style>
+  :root {
+    --cream: #FAF3E8;
+    --sand: #EDD9B0;
+    --bark: #8B5E3C;
+    --bark2: #5C3D1E;
+    --sage: #7A9E7E;
+    --sage2: #4E7A52;
+    --terra: #C8603A;
+    --gold: #D4A030;
+    --sky: #8DB4C8;
+    --lav: #B8A0C8;
+    --blush: #D4907A;
+    --text: #2E1F0F;
+    --textl: #7A5C3A;
+    --white: #FFFDF8;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Lato', sans-serif; background: var(--cream); color: var(--text); min-height: 100vh; }
+  h1,h2,h3,h4 { font-family: 'Playfair Display', serif; }
+
+  /* ── Layout ── */
+  .screen { display: none; }
+  .screen.active { display: block; }
+  .max-w { max-width: 500px; margin: 0 auto; padding: 0 0 80px; }
+
+  /* ── Header ── */
+  .header {
+    padding: 22px 20px 18px;
+    position: sticky; top: 0; z-index: 10;
+    display: flex; align-items: center; gap: 12px;
+  }
+  .header-back { background: rgba(255,255,255,0.15); border: none; color: #fff; font-size: 18px; cursor: pointer; border-radius: 8px; padding: 4px 10px; font-family: inherit; }
+  .header-title { flex: 1; }
+  .header-eyebrow { font-size: 10px; color: rgba(255,255,255,0.65); letter-spacing: 1.5px; text-transform: uppercase; }
+  .header-name { font-family: 'Playfair Display', serif; font-size: 22px; color: #fff; font-weight: 700; }
+
+  /* ── Cards ── */
+  .card {
+    background: var(--white);
+    border-radius: 20px;
+    padding: 18px;
+    box-shadow: 0 4px 24px rgba(139,94,60,0.09);
+    border: 1px solid var(--sand);
+    margin-bottom: 14px;
+    animation: fadeUp 0.35s ease both;
+  }
+  @keyframes fadeUp { from { opacity:0; transform:translateY(12px); } to { opacity:1; transform:translateY(0); } }
+  .card-title { font-size: 13px; color: var(--bark2); margin-bottom: 12px; font-weight: 700; }
+
+  /* ── Buttons ── */
+  .btn { border: none; border-radius: 14px; padding: 12px 22px; font-family: 'Lato', sans-serif; font-size: 14px; font-weight: 700; cursor: pointer; transition: transform 0.15s, opacity 0.15s; width: 100%; display: block; text-align: center; }
+  .btn:active { transform: scale(0.97); }
+  .btn-bark { background: var(--bark2); color: #fff; }
+  .btn-sage { background: var(--sage2); color: #fff; }
+  .btn-gold { background: var(--gold); color: var(--bark2); }
+  .btn-ghost { background: transparent; border: 2px solid var(--sand); color: var(--bark); }
+  .btn-sm { padding: 7px 14px; font-size: 12px; border-radius: 10px; width: auto; display: inline-block; }
+
+  /* ── Form ── */
+  .field { margin-bottom: 14px; }
+  .field label { font-size: 12px; color: var(--textl); display: block; margin-bottom: 5px; font-weight: 700; letter-spacing: 0.3px; }
+  .field input, .field textarea, .field select {
+    width: 100%; padding: 10px 14px;
+    border-radius: 10px; border: 1.5px solid var(--sand);
+    font-family: 'Lato', sans-serif; font-size: 14px;
+    background: var(--white); color: var(--text);
+    transition: border-color 0.2s;
+  }
+  .field input:focus, .field textarea:focus { outline: none; border-color: var(--bark); }
+  .field textarea { resize: vertical; height: 80px; }
+
+  /* ── Tabs ── */
+  .tabs { display: flex; gap: 6px; }
+  .tab { flex: 1; padding: 8px 4px; border: none; border-radius: 10px; font-family: 'Lato', sans-serif; font-size: 11px; cursor: pointer; transition: all 0.2s; font-weight: 400; }
+  .tab.on { font-weight: 700; }
+
+  /* ── Profile chips ── */
+  .profiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+  .profile-chip { padding: 10px 8px; border-radius: 12px; border: 2px solid var(--sand); background: var(--cream); font-size: 13px; cursor: pointer; font-family: 'Lato', sans-serif; color: var(--bark2); transition: all 0.2s; text-align: center; }
+  .profile-chip.on { font-weight: 700; }
+
+  /* ── Charge bar ── */
+  .charge-track { background: var(--sand); border-radius: 20px; height: 16px; overflow: hidden; box-shadow: inset 0 2px 4px rgba(0,0,0,0.08); }
+  .charge-fill { height: 100%; border-radius: 20px; transition: width 0.7s ease, background 0.5s; }
+  .charge-labels { display: flex; justify-content: space-between; margin-top: 4px; font-size: 11px; color: var(--textl); }
+
+  /* ── Victory buttons ── */
+  .victory-btn { display: flex; align-items: flex-start; gap: 10px; width: 100%; text-align: left; background: var(--cream); border: 2px solid var(--sand); border-radius: 14px; padding: 10px 12px; cursor: pointer; margin-bottom: 8px; font-family: 'Lato', sans-serif; transition: all 0.2s; }
+  .victory-btn.on { background: rgba(122,158,126,0.15); border-color: var(--sage2); }
+  .victory-icon { font-size: 20px; flex-shrink: 0; }
+  .victory-label { font-size: 13px; font-weight: 700; color: var(--bark2); }
+  .victory-desc { font-size: 11px; color: var(--textl); margin-top: 2px; }
+
+  /* ── Tag pills ── */
+  .tag { display: inline-block; font-size: 11px; padding: 4px 10px; border-radius: 20px; border: 1.5px solid var(--sand); background: var(--cream); cursor: pointer; font-family: 'Lato', sans-serif; color: var(--bark2); margin: 3px; transition: all 0.2s; }
+  .tag.on { border-color: var(--terra); background: rgba(200,96,58,0.12); font-weight: 700; }
+
+  /* ── Curve SVG ── */
+  .curve-wrap { width: 100%; overflow: hidden; }
+
+  /* ── Entries list ── */
+  .entry { border-bottom: 1px solid var(--sand); padding-bottom: 12px; margin-bottom: 12px; }
+  .entry:last-child { border-bottom: none; }
+  .entry-head { display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px; }
+  .entry-date { font-size: 13px; font-weight: 700; color: var(--bark2); }
+  .entry-note { font-size: 13px; color: var(--text); line-height: 1.6; border-left: 3px solid var(--sand); padding-left: 10px; margin-top: 6px; }
+  .entry-pro { font-size: 12px; color: var(--sage2); font-style: italic; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--sand); }
+  .entry-charges { font-size: 11px; color: var(--terra); margin-top: 6px; }
+
+  /* ── Chip ── */
+  .chip { font-size: 11px; font-weight: 700; border-radius: 8px; padding: 3px 10px; }
+
+  /* ── Stats row ── */
+  .stats { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 14px; }
+  .stat-card { background: var(--white); border-radius: 16px; padding: 14px; text-align: center; border: 1px solid var(--sand); box-shadow: 0 2px 12px rgba(139,94,60,0.07); }
+  .stat-num { font-family: 'Playfair Display', serif; font-size: 30px; font-weight: 900; color: var(--bark2); }
+  .stat-label { font-size: 11px; color: var(--textl); margin-top: 2px; }
+
+  /* ── Dog list item ── */
+  .dog-item { display: flex; align-items: center; gap: 14px; cursor: pointer; }
+  .dog-avatar { width: 48px; height: 48px; border-radius: 50%; display: flex; align-items: center; justify-content: center; font-size: 24px; flex-shrink: 0; }
+  .dog-meta { flex: 1; }
+  .dog-name { font-weight: 700; font-size: 16px; color: var(--bark2); }
+  .dog-sub { font-size: 12px; color: var(--textl); margin-top: 1px; }
+  .dog-vic { font-size: 11px; color: var(--sage2); margin-top: 3px; }
+  .dog-arrow { font-size: 20px; color: var(--bark); }
+
+  /* ── Victory badge big ── */
+  .vic-badge { display: flex; align-items: center; gap: 12px; background: linear-gradient(135deg, rgba(212,160,48,0.1), rgba(212,160,48,0.25)); border: 2px solid var(--gold); border-radius: 16px; padding: 14px 18px; }
+  .vic-num { font-family: 'Playfair Display', serif; font-size: 32px; font-weight: 900; color: var(--bark2); line-height: 1; }
+  .vic-sub { font-size: 12px; color: var(--textl); }
+
+  /* ── Encouragement ── */
+  .encourage { flex: 1; font-size: 13px; color: var(--textl); line-height: 1.6; font-style: italic; }
+
+  /* ── Home ── */
+  .home-wrap { min-height: 100vh; display: flex; flex-direction: column; align-items: center; justify-content: center; padding: 32px; background: radial-gradient(ellipse at 30% 20%, rgba(237,217,176,0.6) 0%, var(--cream) 60%); }
+  .home-paw { font-size: 64px; margin-bottom: 8px; animation: bounce 2s ease-in-out infinite; }
+  @keyframes bounce { 0%,100%{transform:translateY(0)} 50%{transform:translateY(-8px)} }
+  .home-title { font-size: 30px; color: var(--bark2); text-align: center; margin-bottom: 6px; }
+  .home-sub { color: var(--textl); font-size: 15px; text-align: center; line-height: 1.6; margin-bottom: 36px; }
+  .home-btns { display: flex; flex-direction: column; gap: 12px; width: 100%; max-width: 340px; }
+  .home-btn { padding: 16px; font-size: 15px; border-radius: 18px; }
+  .home-hint { font-size: 11px; color: var(--textl); text-align: center; margin-top: 20px; font-style: italic; }
+
+  /* ── Range slider ── */
+  input[type=range] { width: 100%; accent-color: var(--bark); cursor: pointer; }
+  .range-labels { display: flex; justify-content: space-between; align-items: center; margin-top: 4px; font-size: 11px; color: var(--textl); }
+  .range-val { font-weight: 700; font-size: 15px; }
+
+  /* ── Checkbox list ── */
+  .check-item { display: flex; align-items: center; gap: 8px; font-size: 13px; cursor: pointer; padding: 4px 0; }
+  .check-item input { accent-color: var(--bark); cursor: pointer; }
+
+  /* ── Empty state ── */
+  .empty { text-align: center; padding: 40px 20px; color: var(--textl); font-size: 14px; font-style: italic; line-height: 1.7; }
+
+  /* ── Scrollbar ── */
+  ::-webkit-scrollbar { width: 4px; }
+  ::-webkit-scrollbar-thumb { background: var(--sand); border-radius: 4px; }
+
+  /* ── Owner link box ── */
+  .link-box { background: rgba(122,158,126,0.08); border: 1.5px solid var(--sage); border-radius: 14px; padding: 14px; margin-bottom: 14px; }
+  .link-box p { font-size: 12px; color: var(--textl); line-height: 1.6; margin-bottom: 10px; }
+
+  /* ── Notification toast ── */
+  .toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%) translateY(80px); background: var(--bark2); color: #fff; padding: 12px 24px; border-radius: 30px; font-size: 13px; font-weight: 700; z-index: 999; transition: transform 0.4s cubic-bezier(0.34,1.56,0.64,1); pointer-events: none; white-space: nowrap; }
+  .toast.show { transform: translateX(-50%) translateY(0); }
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast">✓ Enregistré</div>
+
+<!-- ══════════════════════════════════════════
+     HOME
+══════════════════════════════════════════ -->
+<div class="screen active" id="s-home">
+  <div class="home-wrap">
+    <div class="home-paw">🐾</div>
+    <h1 class="home-title">The Dog Experience</h1>
+    <p class="home-sub">Journal de suivi comportemental<br/>ancré dans l'éthologie et les neurosciences</p>
+    <div class="home-btns">
+      <button class="btn btn-bark home-btn" onclick="goTo('s-pro')">🧑‍⚕️ Espace comportementaliste</button>
+      <button class="btn btn-sage home-btn" id="btn-owner-demo" onclick="openOwnerDemo()">🏠 Espace propriétaire</button>
+    </div>
+    <p class="home-hint">En séance réelle, le propriétaire reçoit un lien unique 🔗</p>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRO — LIST
+══════════════════════════════════════════ -->
+<div class="screen" id="s-pro">
+  <div style="background:linear-gradient(135deg,#5C3D1E,#8B5E3C)" class="header">
+    <button class="header-back" onclick="goTo('s-home')">←</button>
+    <div class="header-title">
+      <div class="header-eyebrow">Comportementaliste</div>
+      <div class="header-name">Mes chiens</div>
+    </div>
+  </div>
+  <div class="max-w" style="padding:20px 20px 80px">
+    <button class="btn btn-sage" style="margin-bottom:18px;border-radius:16px;padding:14px" onclick="goTo('s-new-dog')">+ Nouveau chien</button>
+    <div id="pro-list"></div>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRO — NEW DOG
+══════════════════════════════════════════ -->
+<div class="screen" id="s-new-dog">
+  <div style="background:linear-gradient(135deg,#5C3D1E,#8B5E3C)" class="header">
+    <button class="header-back" onclick="goTo('s-pro')">←</button>
+    <div class="header-title">
+      <div class="header-eyebrow">Comportementaliste</div>
+      <div class="header-name">Nouveau profil</div>
+    </div>
+  </div>
+  <div class="max-w" style="padding:20px 20px 80px">
+    <div class="card">
+      <div class="field"><label>Nom du chien *</label><input id="nd-name" placeholder="Ex : Luna"/></div>
+      <div class="field"><label>Race / croisement</label><input id="nd-breed" placeholder="Ex : Berger Australien"/></div>
+      <div class="field"><label>Âge</label><input id="nd-age" placeholder="Ex : 3 ans"/></div>
+    </div>
+    <div class="card">
+      <div class="card-title">Profil de base</div>
+      <div class="profiles" id="nd-profiles">
+        <button class="profile-chip on" data-p="0" style="border-color:#7A9E7E;background:rgba(122,158,126,0.12)" onclick="selectProfile(0)">😌 Serein</button>
+        <button class="profile-chip" data-p="1" onclick="selectProfile(1)">😐 Un peu tendu</button>
+        <button class="profile-chip" data-p="2" onclick="selectProfile(2)">😟 Stressé</button>
+        <button class="profile-chip" data-p="3" onclick="selectProfile(3)">😰 Anxiété chronique</button>
+      </div>
+    </div>
+    <div class="card">
+      <div class="card-title">Charges fixes (anamnèse)</div>
+      <div id="nd-charges">
+        <label class="check-item"><input type="checkbox" value="Génétique"/> Génétique</label>
+        <label class="check-item"><input type="checkbox" value="Trauma passé"/> Trauma passé</label>
+        <label class="check-item"><input type="checkbox" value="Premiers mois de développement"/> Premiers mois de développement</label>
+        <label class="check-item"><input type="checkbox" value="Douleur chronique"/> Douleur chronique</label>
+      </div>
+    </div>
+    <div class="card">
+      <div class="field"><label>Notes de présentation</label><textarea id="nd-notes" placeholder="Contexte, motif de consultation, observations initiales…"></textarea></div>
+    </div>
+    <button class="btn btn-sage" style="padding:14px;border-radius:16px" onclick="saveDog()">Créer le profil ✓</button>
+  </div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     PRO — DOG DETAIL
+══════════════════════════════════════════ -->
+<div class="screen" id="s-dog">
+  <div style="background:linear-gradient(135deg,#5C3D1E,#8B5E3C)" class="header" id="dog-header">
+    <button class="header-back" onclick="goTo('s-pro')">←</button>
+    <div class="header-title">
+      <div class="header-eyebrow">Comportementaliste</div>
+      <div class="header-name" id="dog-header-name">—</div>
+    </div>
+  </div>
+  <div class="max-w" style="padding:20px 20px 80px" id="dog-detail-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     OWNER
+══════════════════════════════════════════ -->
+<div class="screen" id="s-owner">
+  <div style="background:linear-gradient(135deg,#4E7A52,#7A9E7E)" class="header">
+    <button class="header-back" onclick="goTo('s-home')">←</button>
+    <div class="header-title">
+      <div class="header-eyebrow">Journal de</div>
+      <div class="header-name" id="owner-dog-name">—</div>
+    </div>
+  </div>
+  <!-- Owner tabs -->
+  <div style="background:linear-gradient(180deg,rgba(78,122,82,0.08),transparent);padding:10px 16px 0">
+    <div class="tabs" id="owner-tabs">
+      <button class="tab on" style="background:rgba(78,122,82,0.2);color:#4E7A52" onclick="ownerTab('dashboard',this)">📊 Tableau</button>
+      <button class="tab" style="background:transparent;color:#7A5C3A" onclick="ownerTab('journal',this)">📓 Journal</button>
+      <button class="tab" style="background:transparent;color:#7A5C3A" onclick="ownerTab('add',this)">✏️ Aujourd'hui</button>
+    </div>
+  </div>
+  <div class="max-w" style="padding:16px 20px 80px" id="owner-content"></div>
+</div>
+
+<!-- ══════════════════════════════════════════
+     ADD ENTRY (owner)
+══════════════════════════════════════════ -->
+
+<script>
+// ════════════════════════════════════════
+// DATA
+// ════════════════════════════════════════
+const PROFILES = ["Serein","Un peu tendu","Stressé","Anxiété chronique"];
+const PROFILE_EMOJI = ["😌","😐","😟","😰"];
+const PROFILE_COLORS = ["#7A9E7E","#D4C56A","#C8603A","#8B3A3A"];
+
+const VICTORIES = [
+  { id:"no_trigger",   icon:"🛡️", label:"Pas de déclenchement",  desc:"Un comportement stressant ne s'est pas déclenché" },
+  { id:"less_intense", icon:"📉", label:"Réaction moins intense", desc:"La réaction était moins forte qu'avant" },
+  { id:"serenity",     icon:"🌿", label:"Moment de sérénité",     desc:"Un moment calme et apaisé observé" },
+];
+
+const CHARGES_VAR = ["Bruit soudain","Humain inconnu","Visite vétérinaire","Congénère stressant","Cris / ordres","Changement de routine","Surcharge sociale","Douleur passagère","Séparation longue","Environnement inconnu"];
+
+let selectedProfileIdx = 0;
+let currentDogId = null;
+let currentOwnerDogId = null;
+let ownerCurrentTab = "dashboard";
+
+// ── Storage ──
+function load(k, fb) { try { const v=localStorage.getItem(k); return v?JSON.parse(v):fb; } catch { return fb; } }
+function save(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} }
+
+let dogs = load("tde_dogs", []);
+let entries = load("tde_entries", {});
+
+function saveDogs() { save("tde_dogs", dogs); }
+function saveEntries() { save("tde_entries", entries); }
+
+// ── Utils ──
+function today() { return new Date().toISOString().split("T")[0]; }
+function fmtDate(d) { if(!d) return ""; const [y,m,day]=d.split("-"); return `${day}/${m}/${y}`; }
+function uid() { return Date.now().toString(36)+Math.random().toString(36).slice(2); }
+
+function showToast(msg="✓ Enregistré") {
+  const t = document.getElementById("toast");
+  t.textContent = msg;
+  t.classList.add("show");
+  setTimeout(()=>t.classList.remove("show"), 2200);
+}
+
+// ════════════════════════════════════════
+// NAVIGATION
+// ════════════════════════════════════════
+function goTo(id) {
+  document.querySelectorAll(".screen").forEach(s=>s.classList.remove("active"));
+  document.getElementById(id).classList.add("active");
+  window.scrollTo(0,0);
+  if(id==="s-pro") renderProList();
+  if(id==="s-dog") renderDogDetail();
+}
+
+// ════════════════════════════════════════
+// PRO — LIST
+// ════════════════════════════════════════
+function renderProList() {
+  const el = document.getElementById("pro-list");
+  if(!dogs.length) { el.innerHTML = `<div class="empty">Aucun chien enregistré encore…<br/>Créez votre premier profil ci-dessus 🐾</div>`; return; }
+  el.innerHTML = dogs.map(d => {
+    const de = entries[d.id]||[];
+    const vic = de.filter(e=>e.victories?.length).reduce((a,e)=>a+e.victories.length,0);
+    const pi = PROFILES.indexOf(d.profile);
+    return `<div class="card" onclick="openDog('${d.id}')">
+      <div class="dog-item">
+        <div class="dog-avatar" style="background:${PROFILE_COLORS[pi]}33">${PROFILE_EMOJI[pi]||"🐕"}</div>
+        <div class="dog-meta">
+          <div class="dog-name">${d.name}</div>
+          <div class="dog-sub">${d.breed||"—"} · ${d.profile}</div>
+          <div class="dog-vic">🏆 ${vic} victoire${vic!==1?"s":""} · ${de.length} entrée${de.length!==1?"s":""}</div>
+        </div>
+        <div class="dog-arrow">›</div>
+      </div>
+    </div>`;
+  }).join("");
+}
+
+// ════════════════════════════════════════
+// PRO — NEW DOG
+// ════════════════════════════════════════
+function selectProfile(idx) {
+  selectedProfileIdx = idx;
+  const colors = ["#7A9E7E","#D4C56A","#C8603A","#8B3A3A"];
+  document.querySelectorAll(".profile-chip").forEach((c,i)=>{
+    c.classList.toggle("on", i===idx);
+    c.style.borderColor = i===idx ? colors[i] : "var(--sand)";
+    c.style.background = i===idx ? `${colors[i]}22` : "var(--cream)";
+    c.style.fontWeight = i===idx ? "700" : "400";
+  });
+}
+
+function saveDog() {
+  const name = document.getElementById("nd-name").value.trim();
+  if(!name) { alert("Le nom est obligatoire"); return; }
+  const fixedCharges = [...document.querySelectorAll("#nd-charges input:checked")].map(c=>c.value);
+  const dog = {
+    id: uid(), name,
+    breed: document.getElementById("nd-breed").value.trim(),
+    age: document.getElementById("nd-age").value.trim(),
+    profile: PROFILES[selectedProfileIdx],
+    fixedCharges,
+    notes: document.getElementById("nd-notes").value.trim(),
+    createdAt: today()
+  };
+  dogs.push(dog);
+  saveDogs();
+  // reset
+  ["nd-name","nd-breed","nd-age","nd-notes"].forEach(id=>document.getElementById(id).value="");
+  document.querySelectorAll("#nd-charges input").forEach(c=>c.checked=false);
+  selectProfile(0);
+  showToast("🐾 Profil créé !");
+  goTo("s-pro");
+}
+
+// ════════════════════════════════════════
+// PRO — DOG DETAIL
+// ════════════════════════════════════════
+function openDog(id) {
+  currentDogId = id;
+  goTo("s-dog");
+}
+
+function renderDogDetail() {
+  const dog = dogs.find(d=>d.id===currentDogId);
+  if(!dog) return;
+  document.getElementById("dog-header-name").textContent = dog.name;
+  const de = entries[dog.id]||[];
+  const vic = de.filter(e=>e.victories?.length).reduce((a,e)=>a+e.victories.length,0);
+  const lastCharge = de.length ? de[de.length-1].charge : 20;
+  const pi = PROFILES.indexOf(dog.profile);
+
+  const chargeInfo = chargeLabel(lastCharge);
+
+  let html = `
+  <!-- Profile card -->
+  <div class="card" style="background:linear-gradient(135deg,${PROFILE_COLORS[pi]}22,var(--white))">
+    <div class="dog-item" style="margin-bottom:14px">
+      <div class="dog-avatar" style="background:${PROFILE_COLORS[pi]}33;width:54px;height:54px;font-size:28px">${PROFILE_EMOJI[pi]}</div>
+      <div class="dog-meta">
+        <div class="dog-name" style="font-size:20px">${dog.name}</div>
+        <div class="dog-sub">${dog.breed||""}${dog.age?" · "+dog.age:""}</div>
+        <div style="font-size:12px;color:${PROFILE_COLORS[pi]};font-weight:700;margin-top:2px">${dog.profile}</div>
+      </div>
+    </div>
+    ${dog.fixedCharges?.length ? `<div style="font-size:12px;color:var(--textl);margin-bottom:12px"><strong>Charges fixes :</strong> ${dog.fixedCharges.join(" · ")}</div>` : ""}
+    ${renderChargeBar(lastCharge)}
+  </div>
+
+  <!-- Stats -->
+  <div class="stats">
+    <div class="stat-card"><div class="stat-num">${de.length}</div><div class="stat-label">entrées journal</div></div>
+    <div class="stat-card"><div class="stat-num" style="color:var(--gold)">🏆${vic}</div><div class="stat-label">victoires</div></div>
+  </div>
+
+  ${de.length>1 ? `<div class="card"><div class="card-title">📈 Évolution de la charge</div>${renderCurve(de)}</div>` : ""}
+
+  <!-- Pro note form -->
+  <div class="card" id="pro-note-card">
+    <div style="display:flex;justify-content:space-between;align-items:center">
+      <div class="card-title" style="margin:0">📝 Note de séance</div>
+      <button class="btn btn-sage btn-sm" onclick="toggleProForm()">+ Ajouter</button>
+    </div>
+    <div id="pro-form" style="display:none;margin-top:14px">
+      <div class="field">
+        <label>Niveau de charge estimé</label>
+        <input type="range" min="0" max="100" value="30" id="pro-charge-range" oninput="updateProChargeLabel()"/>
+        <div class="range-labels"><span>🌿 Léger</span><span class="range-val" id="pro-charge-val" style="color:var(--sage2)">Légère 🌿</span><span>🔴 Critique</span></div>
+      </div>
+      <div class="field">
+        <label>Observations de séance</label>
+        <textarea id="pro-note-text" placeholder="Déclencheurs identifiés, points de progrès, axes de travail…"></textarea>
+      </div>
+      <button class="btn btn-bark" onclick="saveProNote()">Enregistrer la note</button>
+    </div>
+  </div>
+
+  <!-- Owner space -->
+  <div class="link-box">
+    <div class="card-title" style="color:var(--sage2)">🔗 Espace propriétaire</div>
+    <p>Ouvrez la vue propriétaire pour <strong>${dog.name}</strong> — partagez ce lien avec la famille.</p>
+    <button class="btn btn-sage" onclick="openOwner('${dog.id}')">Ouvrir l'espace de ${dog.name}</button>
+  </div>
+
+  <!-- Recent entries -->
+  ${de.length ? `<div class="card"><div class="card-title">📓 Dernières entrées</div>${[...de].reverse().slice(0,5).map(renderEntry).join("")}</div>` : ""}
+  `;
+
+  document.getElementById("dog-detail-content").innerHTML = html;
+}
+
+function toggleProForm() {
+  const f = document.getElementById("pro-form");
+  f.style.display = f.style.display==="none" ? "block" : "none";
+}
+
+function updateProChargeLabel() {
+  const v = +document.getElementById("pro-charge-range").value;
+  const el = document.getElementById("pro-charge-val");
+  const info = chargeLabel(v);
+  el.textContent = info.label;
+  el.style.color = info.color;
+}
+
+function saveProNote() {
+  const dog = dogs.find(d=>d.id===currentDogId);
+  if(!dog) return;
+  const charge = +document.getElementById("pro-charge-range").value;
+  const proNote = document.getElementById("pro-note-text").value.trim();
+  const entry = { date:today(), charge, proNote, victories:[], note:"", charges:[], source:"pro" };
+  if(!entries[dog.id]) entries[dog.id]=[];
+  // replace today if exists
+  entries[dog.id] = entries[dog.id].filter(e=>e.date!==today());
+  entries[dog.id].push(entry);
+  saveEntries();
+  showToast("📝 Note enregistrée");
+  renderDogDetail();
+}
+
+// ════════════════════════════════════════
+// OWNER
+// ════════════════════════════════════════
+function openOwner(id) {
+  currentOwnerDogId = id;
+  ownerCurrentTab = "dashboard";
+  const dog = dogs.find(d=>d.id===id);
+  document.getElementById("owner-dog-name").textContent = dog?.name||"—";
+  // reset tabs
+  document.querySelectorAll("#owner-tabs .tab").forEach((t,i)=>{
+    t.classList.toggle("on",i===0);
+    t.style.background = i===0?"rgba(78,122,82,0.2)":"transparent";
+    t.style.color = i===0?"#4E7A52":"#7A5C3A";
+  });
+  goTo("s-owner");
+  renderOwner();
+}
+
+function openOwnerDemo() {
+  if(!dogs.length) { alert("Aucun chien enregistré. Créez d'abord un profil depuis l'espace comportementaliste."); return; }
+  openOwner(dogs[0].id);
+}
+
+function ownerTab(tab, el) {
+  ownerCurrentTab = tab;
+  document.querySelectorAll("#owner-tabs .tab").forEach(t=>{
+    t.classList.remove("on");
+    t.style.background = "transparent";
+    t.style.color = "#7A5C3A";
+  });
+  el.classList.add("on");
+  el.style.background = "rgba(78,122,82,0.2)";
+  el.style.color = "#4E7A52";
+  renderOwner();
+}
+
+function renderOwner() {
+  const dog = dogs.find(d=>d.id===currentOwnerDogId);
+  if(!dog) return;
+  const de = entries[dog.id]||[];
+  const vic = de.filter(e=>e.victories?.length).reduce((a,e)=>a+e.victories.length,0);
+  const lastCharge = de.length ? de[de.length-1].charge : 20;
+  const content = document.getElementById("owner-content");
+
+  if(ownerCurrentTab==="dashboard") {
+    const msg = vic===0 ? "Chaque observation compte. La progression commence ici 🌱"
+      : vic<5 ? "Les premières victoires sont souvent les plus précieuses 💛"
+      : vic<15 ? "Le chemin est bien entamé. Chaque pas compte 🐾"
+      : "Quel beau parcours déjà parcouru ensemble ! 🌟";
+
+    content.innerHTML = `
+    <div class="card" style="background:linear-gradient(135deg,var(--white),var(--cream))">
+      <div style="display:flex;align-items:center;gap:14px;margin-bottom:16px">
+        <div class="vic-badge">
+          <span style="font-size:28px">🏆</span>
+          <div><div class="vic-num">${vic}</div><div class="vic-sub">victoire${vic!==1?"s":""}</div></div>
+        </div>
+        <div class="encourage">${msg}</div>
+      </div>
+      ${renderChargeBar(lastCharge)}
+    </div>
+
+    ${de.length>1 ? `<div class="card"><div class="card-title">📈 Évolution de la charge</div>${renderCurve(de)}
+      <div style="font-size:11px;color:var(--textl);margin-top:8px;text-align:center">${de.length} jour${de.length>1?"s":""} de suivi · dernière entrée le ${fmtDate(de[de.length-1].date)}</div>
+    </div>` : `<div class="empty">Continue à noter chaque jour…<br/>la courbe apparaîtra bientôt 🌱</div>`}
+
+    ${vic>0 ? `<div class="card"><div class="card-title">🏆 Dernières victoires</div>
+      ${[...de].filter(e=>e.victories?.length).reverse().slice(0,3).map(e=>`
+        <div class="entry">
+          <div class="entry-date">${fmtDate(e.date)}</div>
+          <div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">
+            ${e.victories.map(v=>{const vd=VICTORIES.find(x=>x.id===v);return vd?`<span style="font-size:11px;background:rgba(122,158,126,0.15);color:var(--sage2);border-radius:8px;padding:3px 10px;border:1px solid rgba(122,158,126,0.3)">${vd.icon} ${vd.label}</span>`:""}).join("")}
+          </div>
+        </div>`).join("")}
+    </div>` : ""}
+    `;
+  }
+
+  else if(ownerCurrentTab==="journal") {
+    if(!de.length) { content.innerHTML=`<div class="empty">Le journal est encore vide…<br/>Commencez par noter aujourd'hui 🌱</div>`; return; }
+    content.innerHTML = `<div class="card"><div class="card-title">📓 Journal de ${dog.name}</div>${[...de].reverse().map(renderEntry).join("")}</div>`;
+  }
+
+  else if(ownerCurrentTab==="add") {
+    const existing = de.find(e=>e.date===today());
+    renderAddForm(dog, existing);
+  }
+}
+
+function renderAddForm(dog, existing) {
+  const ch = existing?.charge??25;
+  const vics = existing?.victories??[];
+  const note = existing?.note??"";
+  const chgs = existing?.charges??[];
+  const info = chargeLabel(ch);
+
+  document.getElementById("owner-content").innerHTML = `
+  <h3 style="font-family:'Playfair Display',serif;color:var(--bark2);margin:0 0 16px">✏️ ${fmtDate(today())}</h3>
+  ${existing?`<div style="font-size:12px;color:var(--sage2);margin-bottom:14px;font-style:italic">Une entrée existe pour aujourd'hui. Vous pouvez la modifier.</div>`:""}
+
+  <div class="card">
+    <div class="card-title">Comment va ${dog.name} aujourd'hui ?</div>
+    <p style="font-size:12px;color:var(--textl);margin:-6px 0 12px;line-height:1.6">Estimez la charge que vous avez perçue :</p>
+    <input type="range" min="0" max="100" value="${ch}" id="ow-charge" oninput="updateOwnerCharge()" style="accent-color:${info.color}"/>
+    <div class="range-labels">
+      <span>🌿 Serein</span>
+      <span class="range-val" id="ow-charge-val" style="color:${info.color}">${info.label}</span>
+      <span>🔴 Surchargé</span>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">🏆 Avez-vous observé une victoire ?</div>
+    <p style="font-size:12px;color:var(--textl);margin:-6px 0 12px;line-height:1.6">Même petite, elle compte énormément.</p>
+    ${VICTORIES.map(v=>`
+      <button class="victory-btn ${vics.includes(v.id)?"on":""}" id="vbtn-${v.id}" onclick="toggleVictory('${v.id}')">
+        <span class="victory-icon">${v.icon}</span>
+        <div><div class="victory-label">${v.label}</div><div class="victory-desc">${v.desc}</div></div>
+      </button>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="card-title">⚡ Événements chargés ?</div>
+    <p style="font-size:12px;color:var(--textl);margin:-6px 0 12px;line-height:1.6">Si quelque chose d'inhabituel s'est produit :</p>
+    <div id="charge-tags">
+      ${CHARGES_VAR.map(c=>`<span class="tag ${chgs.includes(c)?"on":""}" onclick="toggleCharge('${c}',this)">${c}</span>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="field">
+      <label>📝 Note libre</label>
+      <textarea id="ow-note" placeholder="Partagez ce que vous avez observé aujourd'hui…">${note}</textarea>
+    </div>
+  </div>
+
+  <button class="btn btn-sage" style="padding:14px;border-radius:16px" onclick="saveOwnerEntry('${dog.id}')">
+    Enregistrer cette journée 🐾
+  </button>
+  `;
+}
+
+let ownerVictories = [];
+let ownerCharges = [];
+
+function toggleVictory(id) {
+  const btn = document.getElementById("vbtn-"+id);
+  btn.classList.toggle("on");
+}
+function toggleCharge(c, el) { el.classList.toggle("on"); }
+
+function updateOwnerCharge() {
+  const v = +document.getElementById("ow-charge").value;
+  const info = chargeLabel(v);
+  const el = document.getElementById("ow-charge-val");
+  el.textContent = info.label;
+  el.style.color = info.color;
+  document.getElementById("ow-charge").style.accentColor = info.color;
+}
+
+function saveOwnerEntry(dogId) {
+  const charge = +document.getElementById("ow-charge").value;
+  const note = document.getElementById("ow-note").value.trim();
+  const victories = VICTORIES.filter(v=>document.getElementById("vbtn-"+v.id)?.classList.contains("on")).map(v=>v.id);
+  const charges = [...document.querySelectorAll("#charge-tags .tag.on")].map(t=>t.textContent);
+
+  if(!entries[dogId]) entries[dogId]=[];
+  entries[dogId] = entries[dogId].filter(e=>e.date!==today());
+  entries[dogId].push({ date:today(), charge, victories, note, charges, source:"owner" });
+  saveEntries();
+  showToast("🐾 Journée enregistrée !");
+  ownerTab("journal", document.querySelectorAll("#owner-tabs .tab")[1]);
+}
+
+// ════════════════════════════════════════
+// HELPERS — RENDER
+// ════════════════════════════════════════
+function chargeLabel(v) {
+  if(v<30) return { label:"Légère 🌿", color:"#7A9E7E" };
+  if(v<60) return { label:"Modérée 🌤️", color:"#D4A030" };
+  if(v<80) return { label:"Élevée ⚠️", color:"#C8603A" };
+  return { label:"Critique 🔴", color:"#8B3A3A" };
+}
+
+function renderChargeBar(v) {
+  const info = chargeLabel(v);
+  const pct = Math.min(100,Math.max(0,v));
+  return `<div>
+    <div style="display:flex;justify-content:space-between;margin-bottom:5px">
+      <span style="font-size:13px;color:var(--textl)">Charge allostatique</span>
+      <span style="font-size:13px;font-weight:700;color:${info.color}">${info.label}</span>
+    </div>
+    <div class="charge-track"><div class="charge-fill" style="width:${pct}%;background:linear-gradient(90deg,#7A9E7E,${info.color})"></div></div>
+    <div class="charge-labels"><span>🌿 Serein</span><span>🔴 Surchargé</span></div>
+  </div>`;
+}
+
+function renderCurve(de) {
+  if(de.length<2) return "";
+  const W=300,H=80,P=12;
+  const vals=de.map(e=>e.charge);
+  const mn=Math.min(...vals),mx=Math.max(...vals,10);
+  const pts=de.map((e,i)=>[P+(i/(de.length-1))*(W-2*P), H-P-((e.charge-mn)/(mx-mn||1))*(H-2*P)]);
+  const path=pts.map((p,i)=>i===0?`M${p[0]},${p[1]}`:`L${p[0]},${p[1]}`).join(" ");
+  const area=`${path} L${pts[pts.length-1][0]},${H-P} L${pts[0][0]},${H-P} Z`;
+  return `<div class="curve-wrap"><svg width="100%" viewBox="0 0 ${W} ${H}" style="overflow:visible">
+    <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0%" stop-color="#C8603A" stop-opacity="0.3"/><stop offset="100%" stop-color="#C8603A" stop-opacity="0.02"/></linearGradient></defs>
+    <path d="${area}" fill="url(#cg)"/>
+    <path d="${path}" fill="none" stroke="#C8603A" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+    ${pts.map(([x,y])=>`<circle cx="${x}" cy="${y}" r="3.5" fill="white" stroke="#C8603A" stroke-width="2"/>`).join("")}
+  </svg></div>`;
+}
+
+function renderEntry(e) {
+  const info = chargeLabel(e.charge);
+  const vics = (e.victories||[]).map(v=>{const vd=VICTORIES.find(x=>x.id===v);return vd?`<span style="font-size:11px;background:rgba(212,160,48,0.15);color:var(--bark);border-radius:8px;padding:2px 8px;border:1px solid rgba(212,160,48,0.4)">${vd.icon} ${vd.label}</span>`:""}).join("");
+  return `<div class="entry">
+    <div class="entry-head">
+      <span class="entry-date">${fmtDate(e.date)}</span>
+      <span class="chip" style="color:${info.color};background:${info.color}18">${info.label}</span>
+    </div>
+    ${vics?`<div style="display:flex;gap:6px;flex-wrap:wrap;margin-top:6px">${vics}</div>`:""}
+    ${e.note?`<div class="entry-note">${e.note}</div>`:""}
+    ${e.charges?.length?`<div class="entry-charges">⚡ ${e.charges.join(" · ")}</div>`:""}
+    ${e.proNote?`<div class="entry-pro">🧑‍⚕️ ${e.proNote}</div>`:""}
+  </div>`;
+}
+
+// ════════════════════════════════════════
+// INIT
+// ════════════════════════════════════════
+renderProList();
+</script>
+</body>
+</html>
